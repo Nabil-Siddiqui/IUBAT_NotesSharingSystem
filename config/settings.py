@@ -133,3 +133,7 @@ MESSAGE_TAGS = {message_constants.ERROR: "danger"}
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = "IUBAT Notes <noreply@iubat.edu>"
+
+# DEVELOPMENT ONLY: allow any password (for example 1234) so demos are quick.
+# Before real use, delete this line to bring back Django's password rules.
+AUTH_PASSWORD_VALIDATORS = []

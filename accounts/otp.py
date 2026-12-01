@@ -74,10 +74,10 @@ def check_code(user, submitted):
     return "locked" if code.attempts >= MAX_ATTEMPTS else "wrong"
 
 
-def confirm_user(user):
-    """Activate the account after a correct code."""
+def activate_account(user):
+    """Make the account usable, once the code is confirmed and a password is chosen."""
     user.email_codes.update(is_used=True)
     user.is_active = True
     if user.role == User.Role.STUDENT:
         user.is_verified = True  # faculty also need admin approval (Module 7)
-    user.save(update_fields=["is_active", "is_verified"])
+    user.save(update_fields=["password", "is_active", "is_verified"])

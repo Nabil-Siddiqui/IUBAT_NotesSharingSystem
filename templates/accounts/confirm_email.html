@@ -6,7 +6,10 @@
 <div class="row justify-content-center">
   <div class="col-md-6 col-lg-5">
     <h1 class="h3 mb-3">Confirm your email</h1>
-    <p>We sent a 6-digit code to <strong>{{ email }}</strong>. It expires in {{ minutes }} minutes.</p>
+    <p>
+      Enter your student ID and the 6-digit code we emailed to your university address
+      (your ID followed by @iubat.edu). The code expires in {{ minutes }} minutes.
+    </p>
 
     <form method="post" novalidate>
       {% csrf_token %}
@@ -20,12 +23,8 @@
           {% endfor %}
         </div>
       {% endfor %}
-      <button type="submit" class="btn btn-primary w-100">Confirm</button>
-    </form>
-
-    <form method="post" action="{% url 'resend_code' %}" class="mt-3">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-link p-0">Send me a new code</button>
+      <button type="submit" name="action" value="confirm" class="btn btn-primary w-100">Confirm</button>
+      <button type="submit" name="action" value="resend" class="btn btn-link px-0 mt-2">Send me a new code</button>
     </form>
   </div>
 </div>

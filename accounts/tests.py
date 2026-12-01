@@ -47,8 +47,6 @@ class StudentRegistrationTests(TestCase):
             "username": "12345678",
             "full_name": "Test Student",
             "department": self.department.id,
-            "password1": "a-Strong-pass-472",
-            "password2": "a-Strong-pass-472",
         }
         data.update(changes)
         return data
@@ -71,7 +69,11 @@ class StudentRegistrationTests(TestCase):
         response = self.client.get(self.url)
         self.assertNotContains(response, 'name="batch"')
 
-    def test_valid_registration_creates_an_inactive_student(self):
+    def test_password_is_not_asked_at_registration(self):
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'name="password1"')
+
+    def test_valid_registration_creates_an_inactive_student_without_a_password(self):
         response = self.client.post(self.url, self.valid_data())
         self.assertRedirects(response, reverse("confirm_email"))
         user = User.objects.get(username="12345678")
@@ -79,7 +81,7 @@ class StudentRegistrationTests(TestCase):
         self.assertFalse(user.is_active)
         self.assertFalse(user.is_verified)
         self.assertEqual(user.email, "12345678@iubat.edu")
-        self.assertTrue(user.check_password("a-Strong-pass-472"))
+        self.assertFalse(user.has_usable_password())
 
     def test_id_with_letters_is_rejected(self):
         response = self.client.post(self.url, self.valid_data(username="1234abcd"))
@@ -101,14 +103,17 @@ class StudentRegistrationTests(TestCase):
         response = self.client.post(self.url, self.valid_data(username=""))
         self.assert_rejected(response, "Enter your student ID.")
 
-    def test_duplicate_id_is_rejected(self):
+    def test_confirmed_id_cannot_be_registered_again(self):
         self.client.post(self.url, self.valid_data())
         User.objects.filter(username="12345678").update(is_active=True, is_verified=True)
         response = self.client.post(self.url, self.valid_data(full_name="Someone Else"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "already registered")
+        self.assertContains(response, "already exists")
         self.assertEqual(User.objects.get(username="12345678").full_name, "Test Student")
 
-    def test_passwords_must_match(self):
-        response = self.client.post(self.url, self.valid_data(password2="different-pass-999"))
-        self.assert_rejected(response, "do not match")
+    def test_unconfirmed_id_asks_the_student_to_check_their_email(self):
+        self.client.post(self.url, self.valid_data())
+        response = self.client.post(self.url, self.valid_data(full_name="Someone Else"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "check your email")
+        self.assertEqual(User.objects.get(username="12345678").full_name, "Test Student")

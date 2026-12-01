@@ -23,7 +23,10 @@
       {% endfor %}
       <button type="submit" class="btn btn-primary w-100">Create account</button>
     </form>
-    <p class="mt-3 text-muted small">We will send a confirmation code to your university email.</p>
+    <p class="mt-3 text-muted small">We will send a confirmation code to your university email. You will choose your password after confirming it.</p>
+    <p class="text-muted small">
+      Already registered but not confirmed yet? <a href="{% url 'confirm_email' %}">Confirm your email</a>.
+    </p>
   </div>
 </div>
 {% endblock %}
