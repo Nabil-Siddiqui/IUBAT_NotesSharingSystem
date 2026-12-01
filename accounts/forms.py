@@ -57,8 +57,8 @@ class StudentRegistrationForm(forms.ModelForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         user.role = User.Role.STUDENT
-        user.is_active = False  # becomes active once a password is chosen
-        user.set_unusable_password()  # the student chooses it after confirming the code
+        user.is_active = False  # becomes active once the code is confirmed and a password set
+        user.set_unusable_password()  # the student chooses it together with the code
         if commit:
             user.save()
         return user
@@ -85,10 +85,18 @@ class ConfirmEmailForm(forms.Form):
             "autocomplete": "one-time-code",
         }),
     )
+    password1 = forms.CharField(
+        label="Choose a password", strip=False, required=False,
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+    )
+    password2 = forms.CharField(
+        label="Confirm password", strip=False, required=False,
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+    )
 
-    def __init__(self, *args, require_code=True, **kwargs):
+    def __init__(self, *args, resend=False, **kwargs):
         super().__init__(*args, **kwargs)
-        self.require_code = require_code
+        self.resend = resend  # asking for a new code needs only the student ID
 
     def clean_student_id(self):
         student_id = self.cleaned_data["student_id"]
@@ -97,7 +105,7 @@ class ConfirmEmailForm(forms.Form):
 
     def clean_code(self):
         code = self.cleaned_data["code"]
-        if not self.require_code:  # asking for a new code needs no code
+        if self.resend:
             return code
         if not code:
             raise forms.ValidationError("Enter the code from your email.")
@@ -105,27 +113,19 @@ class ConfirmEmailForm(forms.Form):
             raise forms.ValidationError("The code is exactly 6 digits.")
         return code
 
-
-class ChoosePasswordForm(forms.Form):
-    password1 = forms.CharField(
-        label="Password", strip=False,
-        widget=forms.PasswordInput(attrs={"class": "form-control"}),
-    )
-    password2 = forms.CharField(
-        label="Confirm password", strip=False,
-        widget=forms.PasswordInput(attrs={"class": "form-control"}),
-    )
-
     def clean(self):
         cleaned = super().clean()
+        if self.resend:
+            return cleaned
         password1 = cleaned.get("password1")
         password2 = cleaned.get("password2")
-        if password1 and password2:
-            if password1 != password2:
-                self.add_error("password2", "The two passwords do not match.")
-            else:
-                try:
-                    validate_password(password1)
-                except forms.ValidationError as error:
-                    self.add_error("password1", error)
+        if not password1:
+            self.add_error("password1", "Choose a password.")
+        elif password2 != password1:
+            self.add_error("password2", "The two passwords do not match.")
+        else:
+            try:
+                validate_password(password1)
+            except forms.ValidationError as error:
+                self.add_error("password1", error)
         return cleaned

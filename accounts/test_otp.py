@@ -1,5 +1,4 @@
 import re
-import time
 from datetime import timedelta
 
 from django.core import mail
@@ -9,7 +8,6 @@ from django.utils import timezone
 
 from . import otp
 from .models import Department, EmailOTP, User
-from .views import SETUP_KEY
 
 
 def latest_code():
@@ -93,7 +91,6 @@ class ConfirmEmailViewTests(TestCase):
     def setUp(self):
         self.department = Department.objects.create(name="CSE", code="03")
         self.confirm_url = reverse("confirm_email")
-        self.password_url = reverse("choose_password")
 
     def register(self, **changes):
         data = {
@@ -105,16 +102,15 @@ class ConfirmEmailViewTests(TestCase):
         return self.client.post(reverse("register"), data)
 
     def confirm(self, client=None, **data):
-        payload = {"student_id": "12345678", "code": "", "action": "confirm"}
+        payload = {
+            "student_id": "12345678",
+            "code": "",
+            "password1": "1234",
+            "password2": "1234",
+            "action": "confirm",
+        }
         payload.update(data)
         return (client or self.client).post(self.confirm_url, payload)
-
-    def choose_password(self, client=None, password1="1234", password2=None):
-        payload = {
-            "password1": password1,
-            "password2": password1 if password2 is None else password2,
-        }
-        return (client or self.client).post(self.password_url, payload)
 
     def test_registering_sends_a_code_and_opens_the_confirm_page(self):
         response = self.register()
@@ -127,60 +123,50 @@ class ConfirmEmailViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Confirm your email")
 
-    def test_correct_code_leads_to_the_password_page(self):
+    def test_the_id_is_shown_once_and_then_forgotten(self):
+        self.register()
+        first_visit = self.client.get(self.confirm_url)
+        self.assertContains(first_visit, 'value="12345678"')
+        second_visit = self.client.get(self.confirm_url)
+        self.assertNotContains(second_visit, 'value="12345678"')
+
+    def test_correct_code_and_password_activate_the_account(self):
         self.register()
         response = self.confirm(code=latest_code())
-        self.assertRedirects(response, self.password_url)
-        self.assertFalse(User.objects.get(username="12345678").is_active)
-
-    def test_choosing_a_password_activates_the_account(self):
-        self.register()
-        self.confirm(code=latest_code())
-        response = self.choose_password(password1="1234")
         self.assertRedirects(response, reverse("home"))
         user = User.objects.get(username="12345678")
         self.assertTrue(user.is_active)
         self.assertTrue(user.is_verified)
         self.assertTrue(user.check_password("1234"))
 
-    def test_the_two_passwords_must_match(self):
+    def test_the_two_passwords_must_match_and_cost_no_attempt(self):
         self.register()
-        self.confirm(code=latest_code())
-        response = self.choose_password(password1="1234", password2="4321")
+        response = self.confirm(code=latest_code(), password2="4321")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "do not match")
         self.assertFalse(User.objects.get(username="12345678").is_active)
+        self.assertEqual(EmailOTP.objects.get().attempts, 0)
 
-    def test_password_page_needs_a_confirmed_code(self):
+    def test_a_password_is_required(self):
         self.register()
-        response = self.client.get(self.password_url)
-        self.assertRedirects(response, self.confirm_url)
-
-    def test_password_page_expires(self):
-        self.register()
-        self.confirm(code=latest_code())
-        session = self.client.session
-        setup = session[SETUP_KEY]
-        setup["expires"] = time.time() - 1
-        session[SETUP_KEY] = setup
-        session.save()
-        response = self.client.get(self.password_url)
-        self.assertRedirects(response, self.confirm_url)
+        response = self.confirm(code=latest_code(), password1="", password2="")
+        self.assertContains(response, "Choose a password.")
+        self.assertFalse(User.objects.get(username="12345678").is_active)
 
     def test_whole_flow_works_from_a_fresh_browser(self):
         self.register()
         fresh_browser = Client()  # no session, like a student who closed the tab
-        response = self.confirm(client=fresh_browser, code=latest_code())
-        self.assertRedirects(response, self.password_url)
-        self.choose_password(client=fresh_browser)
+        self.confirm(client=fresh_browser, code=latest_code())
         self.assertTrue(User.objects.get(username="12345678").is_active)
 
-    def test_wrong_code_does_not_open_the_password_page(self):
+    def test_wrong_code_does_not_activate_or_set_a_password(self):
         self.register()
         response = self.confirm(code=wrong_version_of(latest_code()))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "not correct")
-        self.assertRedirects(self.client.get(self.password_url), self.confirm_url)
+        user = User.objects.get(username="12345678")
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.has_usable_password())
 
     def test_malformed_code_does_not_use_up_an_attempt(self):
         self.register()
@@ -209,10 +195,10 @@ class ConfirmEmailViewTests(TestCase):
         self.assertRedirects(response, self.confirm_url)
         self.assertEqual(len(mail.outbox), 1)
 
-    def test_resend_works_after_the_cooldown_and_needs_no_code(self):
+    def test_resend_works_after_the_cooldown_and_needs_no_code_or_password(self):
         self.register()
         EmailOTP.objects.update(created_at=timezone.now() - timedelta(seconds=61))
-        self.confirm(action="resend")
+        self.confirm(action="resend", code="", password1="", password2="")
         self.assertEqual(len(mail.outbox), 2)
 
     def test_registering_an_unconfirmed_id_again_sends_no_new_email(self):

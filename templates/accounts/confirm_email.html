@@ -8,7 +8,8 @@
     <h1 class="h3 mb-3">Confirm your email</h1>
     <p>
       Enter your student ID and the 6-digit code we emailed to your university address
-      (your ID followed by @iubat.edu). The code expires in {{ minutes }} minutes.
+      (your ID followed by @iubat.edu), then choose a password.
+      The code expires in {{ minutes }} minutes.
     </p>
 
     <form method="post" novalidate>
@@ -23,7 +24,7 @@
           {% endfor %}
         </div>
       {% endfor %}
-      <button type="submit" name="action" value="confirm" class="btn btn-primary w-100">Confirm</button>
+      <button type="submit" name="action" value="confirm" class="btn btn-primary w-100">Confirm and create my account</button>
       <button type="submit" name="action" value="resend" class="btn btn-link px-0 mt-2">Send me a new code</button>
     </form>
   </div>
