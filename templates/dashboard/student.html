@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | IUBAT Notes{% endblock %}
+
+{% block content %}
+{% include "dashboard/_profile.html" %}
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5">My courses</h2>
+        <p class="text-muted mb-0">Coming soon. You will choose the courses you are taking, and your notes will follow them.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5">Notes for you</h2>
+        <p class="text-muted mb-0">Coming soon. The newest and best-rated notes for your courses will appear here.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5">My uploads</h2>
+        <p class="text-muted mb-0">Coming soon. You will upload notes and follow their review status here.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

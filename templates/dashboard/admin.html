@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | IUBAT Notes{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-1">Welcome, {{ user.full_name|default:user.username }}</h1>
+<p class="text-muted mb-4">{{ user.get_role_display }}</p>
+
+<div class="row g-4 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100"><div class="card-body">
+      <div class="display-6">{{ student_count }}</div>
+      <div class="text-muted">Students</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100"><div class="card-body">
+      <div class="display-6">{{ faculty_count }}</div>
+      <div class="text-muted">Faculty</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100"><div class="card-body">
+      <div class="display-6">{{ unconfirmed_count }}</div>
+      <div class="text-muted">Unconfirmed registrations</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100"><div class="card-body">
+      <div class="display-6">{{ department_count }}</div>
+      <div class="text-muted">Departments</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h2 class="h5">Administration</h2>
+    <p class="text-muted">
+      {{ interest_count }} interest area{{ interest_count|pluralize }} set up.
+      Courses, reviewer assignments and moderation tools will be added here in later modules.
+    </p>
+    {% if user.is_staff %}
+      <a href="{% url 'admin:index' %}" class="btn btn-primary">Open the admin panel</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

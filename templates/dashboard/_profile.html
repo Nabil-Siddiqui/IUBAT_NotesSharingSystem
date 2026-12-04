@@ -1,0 +1,26 @@
+<div class="card mb-4">
+  <div class="card-body">
+    <h1 class="h4 mb-1">Welcome, {{ user.full_name|default:user.username }}</h1>
+    <p class="text-muted mb-3">{{ user.get_role_display }}</p>
+    <dl class="row mb-0">
+      {% if user.role == "student" %}
+        <dt class="col-sm-3">Student ID</dt>
+        <dd class="col-sm-9">{{ user.username }}</dd>
+      {% endif %}
+      <dt class="col-sm-3">Email</dt>
+      <dd class="col-sm-9">{{ user.email }}</dd>
+      <dt class="col-sm-3">Department</dt>
+      <dd class="col-sm-9">{{ user.department|default:"Not set" }}</dd>
+      {% if user.role == "faculty" %}
+        <dt class="col-sm-3">Interest areas</dt>
+        <dd class="col-sm-9">
+          {% for area in user.interests.all %}
+            <span class="badge text-bg-secondary me-1">{{ area.name }}</span>
+          {% empty %}
+            <span class="text-muted">None</span>
+          {% endfor %}
+        </dd>
+      {% endif %}
+    </dl>
+  </div>
+</div>

@@ -103,7 +103,7 @@ class ConfirmEmailViewTests(TestCase):
 
     def confirm(self, client=None, **data):
         payload = {
-            "student_id": "12345678",
+            "identifier": "12345678",
             "code": "",
             "password1": "1234",
             "password2": "1234",
@@ -133,7 +133,7 @@ class ConfirmEmailViewTests(TestCase):
     def test_correct_code_and_password_activate_the_account(self):
         self.register()
         response = self.confirm(code=latest_code())
-        self.assertRedirects(response, reverse("home"))
+        self.assertRedirects(response, reverse("login"))
         user = User.objects.get(username="12345678")
         self.assertTrue(user.is_active)
         self.assertTrue(user.is_verified)
@@ -174,13 +174,13 @@ class ConfirmEmailViewTests(TestCase):
         self.assertContains(response, "exactly 6 digits")
         self.assertEqual(EmailOTP.objects.get().attempts, 0)
 
-    def test_malformed_student_id_is_rejected(self):
-        response = self.confirm(student_id="1234", code="123456")
+    def test_malformed_identifier_is_rejected(self):
+        response = self.confirm(identifier="1234", code="123456")
         self.assertContains(response, "exactly 8 digits")
 
     def test_unknown_id_is_rejected(self):
         self.register()
-        response = self.confirm(student_id="99999999", code=latest_code())
+        response = self.confirm(identifier="99999999", code=latest_code())
         self.assertContains(response, "No unconfirmed registration")
 
     def test_an_already_active_account_is_not_confirmed_again(self):

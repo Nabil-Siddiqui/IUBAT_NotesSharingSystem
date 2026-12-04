@@ -8,7 +8,7 @@ from django.core.mail import send_mail
 from django.db.models import F
 from django.utils import timezone
 
-from .models import EmailOTP, User
+from .models import EmailOTP
 
 CODE_LENGTH = 6
 CODE_LIFETIME = timedelta(minutes=10)
@@ -75,9 +75,11 @@ def check_code(user, submitted):
 
 
 def activate_account(user):
-    """Make the account usable, once the code is confirmed and a password is chosen."""
+    """Make the account usable, once the code is confirmed and a password is chosen.
+
+    Students and faculty are treated the same: a correct code is enough.
+    """
     user.email_codes.update(is_used=True)
     user.is_active = True
-    if user.role == User.Role.STUDENT:
-        user.is_verified = True  # faculty also need admin approval (Module 7)
+    user.is_verified = True
     user.save(update_fields=["password", "is_active", "is_verified"])

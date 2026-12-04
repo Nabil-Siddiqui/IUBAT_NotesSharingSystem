@@ -32,14 +32,15 @@ class User(AbstractUser):
     department = models.ForeignKey(
         Department, null=True, blank=True, on_delete=models.SET_NULL
     )
-    # Students: true once the email code is confirmed.
-    # Faculty: true once admin approves them.
+    # True once the person has confirmed their university email and chosen a password.
     is_verified = models.BooleanField(default=False)
     is_banned = models.BooleanField(default=False)
     interests = models.ManyToManyField(InterestArea, blank=True)
 
     def clean(self):
         super().clean()
+        if not self.username:
+            return  # the username field reports its own error; avoid a duplicate message
         domain = settings.UNIVERSITY_EMAIL_DOMAIN
         if self.role == self.Role.STUDENT:
             if not re.fullmatch(r"[0-9]{8}", self.username):
@@ -47,8 +48,11 @@ class User(AbstractUser):
         elif self.role == self.Role.FACULTY:
             if self.username != self.email:
                 raise ValidationError("A faculty member's username must be their university email.")
-            if not self.email.lower().endswith("@" + domain):
+            name_part, _, email_domain = self.email.lower().partition("@")
+            if email_domain != domain:
                 raise ValidationError(f"Faculty must use an @{domain} email address.")
+            if re.fullmatch(r"[0-9]{8}", name_part):
+                raise ValidationError("An 8-digit address belongs to a student, not a faculty member.")
 
     def save(self, *args, **kwargs):
         if self.is_superuser:
@@ -59,6 +63,7 @@ class User(AbstractUser):
 
     def __str__(self):
         return f"{self.username} ({self.role})"
+
 
 class EmailOTP(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="email_codes")

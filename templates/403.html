@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Not allowed | IUBAT Notes{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="h3">You are not allowed to open this page</h1>
+  <p class="lead">Your account does not have access to it.</p>
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">Back to my dashboard</a>
+</div>
+{% endblock %}

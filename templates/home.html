@@ -7,12 +7,10 @@
     Share your study notes with other IUBAT students. Faculty check every note
     before it goes live, so you can trust what you read.
   </p>
-  {% if not user.is_authenticated %}
-    {# These buttons get real links in Modules 5 and 8 #}
-    <a href="#" class="btn btn-primary btn-lg me-2">Log in</a>
-    <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg">Register</a>
-  {% else %}
-    <p>Welcome back.</p>
-  {% endif %}
+  <a href="{% url 'login' %}" class="btn btn-primary btn-lg me-2">Log in</a>
+  <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg">Register</a>
+  <p class="mt-3 text-muted small">
+    Are you faculty? <a href="{% url 'register_faculty' %}">Register here</a>.
+  </p>
 </div>
 {% endblock %}

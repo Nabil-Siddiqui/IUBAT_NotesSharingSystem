@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Faculty registration | IUBAT Notes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <h1 class="h3 mb-3">Faculty registration</h1>
+
+    {% if no_interest_areas %}
+      <div class="alert alert-warning">
+        No interest areas have been set up yet. Please ask the administrator to add them.
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}
+        <div class="alert alert-danger">{{ error }}</div>
+      {% endfor %}
+
+      {% for field in form %}
+        <div class="mb-3">
+          {% if field.name == "interests" %}
+            <div class="form-label">{{ field.label }}</div>
+            {% for checkbox in field %}
+              <div class="form-check">
+                {{ checkbox.tag }}
+                <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+              </div>
+            {% endfor %}
+          {% else %}
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          {% endif %}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}
+            <div class="text-danger small field-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary w-100">Create account</button>
+    </form>
+
+    <p class="mt-3 text-muted small">
+      We will send a confirmation code to your university email.
+      You will choose your password when you confirm it.
+    </p>
+    <p class="text-muted small">
+      Are you a student? <a href="{% url 'register' %}">Register here</a>.
+      Registered already but not confirmed yet? <a href="{% url 'confirm_email' %}">Confirm your email</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/live_check.js' %}"></script>
+{% endblock %}

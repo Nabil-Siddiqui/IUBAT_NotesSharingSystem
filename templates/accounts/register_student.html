@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Register | IUBAT Notes{% endblock %}
 
@@ -17,7 +18,7 @@
           {{ field }}
           {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
           {% for error in field.errors %}
-            <div class="text-danger small">{{ error }}</div>
+            <div class="text-danger small field-error">{{ error }}</div>
           {% endfor %}
         </div>
       {% endfor %}
@@ -27,6 +28,12 @@
     <p class="text-muted small">
       Already registered but not confirmed yet? <a href="{% url 'confirm_email' %}">Confirm your email</a>.
     </p>
+    <p class="text-muted small">
+      Are you faculty? <a href="{% url 'register_faculty' %}">Register here</a>.
+    </p>
   </div>
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/live_check.js' %}"></script>
 {% endblock %}

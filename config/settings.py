@@ -137,3 +137,10 @@ DEFAULT_FROM_EMAIL = "IUBAT Notes <noreply@iubat.edu>"
 # DEVELOPMENT ONLY: allow any password (for example 1234) so demos are quick.
 # Before real use, delete this line to bring back Django's password rules.
 AUTH_PASSWORD_VALIDATORS = []
+
+# Login behaviour
+AUTHENTICATION_BACKENDS = ["accounts.backends.ActiveNotBannedBackend"]
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "dashboard"
+LOGOUT_REDIRECT_URL = "home"
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True  # logging in ends when the browser is closed
