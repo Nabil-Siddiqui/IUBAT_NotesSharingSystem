@@ -71,6 +71,7 @@
   }
 
   input.addEventListener("input", function () {
+    latestRequest++; // invalidate responses for the previous input
     clearLiveMessage();
     clearServerMessages();
     clearTimeout(timer);

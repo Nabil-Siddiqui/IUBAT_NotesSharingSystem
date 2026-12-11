@@ -1,6 +1,5 @@
 import math
 import secrets
-import string
 from datetime import timedelta
 
 from django.contrib.auth.hashers import check_password, make_password
@@ -17,7 +16,7 @@ RESEND_COOLDOWN = timedelta(seconds=60)
 
 
 def generate_code():
-    return "".join(secrets.choice(string.digits) for _ in range(CODE_LENGTH))
+    return f"{secrets.randbelow(10**CODE_LENGTH):0{CODE_LENGTH}d}"
 
 
 def seconds_until_resend(user):
@@ -60,15 +59,17 @@ def check_code(user, submitted):
 
     # Claim one attempt BEFORE comparing. The database does this in a single
     # step, so many requests sent at the same moment cannot get extra guesses.
-    claimed = EmailOTP.objects.filter(pk=code.pk, attempts__lt=MAX_ATTEMPTS).update(
+    claimed = EmailOTP.objects.filter(pk=code.pk, attempts__lt=MAX_ATTEMPTS, is_used=False, expires_at__gt=timezone.now()).update(
         attempts=F("attempts") + 1
     )
     if not claimed:
         return "locked"
 
     if check_password(submitted, code.code_hash):
-        EmailOTP.objects.filter(pk=code.pk).update(is_used=True)
-        return "ok"
+        consumed = EmailOTP.objects.filter(
+            pk=code.pk, is_used=False, expires_at__gt=timezone.now()
+        ).update(is_used=True)
+        return "ok" if consumed else "none"
 
     code.refresh_from_db()
     return "locked" if code.attempts >= MAX_ATTEMPTS else "wrong"

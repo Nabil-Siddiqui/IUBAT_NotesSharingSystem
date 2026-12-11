@@ -16,30 +16,7 @@
 
     <form method="post" novalidate>
       {% csrf_token %}
-      {% for error in form.non_field_errors %}
-        <div class="alert alert-danger">{{ error }}</div>
-      {% endfor %}
-
-      {% for field in form %}
-        <div class="mb-3">
-          {% if field.name == "interests" %}
-            <div class="form-label">{{ field.label }}</div>
-            {% for checkbox in field %}
-              <div class="form-check">
-                {{ checkbox.tag }}
-                <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
-              </div>
-            {% endfor %}
-          {% else %}
-            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-          {% endif %}
-          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-          {% for error in field.errors %}
-            <div class="text-danger small field-error">{{ error }}</div>
-          {% endfor %}
-        </div>
-      {% endfor %}
+      {% include "includes/form_fields.html" %}
       <button type="submit" class="btn btn-primary w-100">Create account</button>
     </form>
 

@@ -1,9 +1,9 @@
-import re
-
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.db import models
+
+from .validators import check_student_id_format, check_faculty_email
 
 
 class Department(models.Model):
@@ -41,18 +41,12 @@ class User(AbstractUser):
         super().clean()
         if not self.username:
             return  # the username field reports its own error; avoid a duplicate message
-        domain = settings.UNIVERSITY_EMAIL_DOMAIN
         if self.role == self.Role.STUDENT:
-            if not re.fullmatch(r"[0-9]{8}", self.username):
-                raise ValidationError("A student's username must be an 8-digit student ID.")
+            check_student_id_format(self.username)
         elif self.role == self.Role.FACULTY:
             if self.username != self.email:
                 raise ValidationError("A faculty member's username must be their university email.")
-            name_part, _, email_domain = self.email.lower().partition("@")
-            if email_domain != domain:
-                raise ValidationError(f"Faculty must use an @{domain} email address.")
-            if re.fullmatch(r"[0-9]{8}", name_part):
-                raise ValidationError("An 8-digit address belongs to a student, not a faculty member.")
+            check_faculty_email(self.email.lower())
 
     def save(self, *args, **kwargs):
         if self.is_superuser:
