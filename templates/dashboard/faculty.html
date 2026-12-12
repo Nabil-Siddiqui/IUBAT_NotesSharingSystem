@@ -6,21 +6,121 @@
 {% include "dashboard/_profile.html" %}
 
 <div class="row g-4">
-  <div class="col-md-6">
-    <div class="card h-100">
+
+  <!-- Assigned Courses -->
+  <div class="col-lg-4">
+    <div class="card">
       <div class="card-body">
-        <h2 class="h5">My courses</h2>
-        <p class="text-muted mb-0">Coming soon. The courses the administrator assigns to you will be listed here.</p>
+        <h2 class="h5">Assigned Courses</h2>
+
+        <p class="text-muted">
+          {{ assigned_courses|length }} assigned course(s)
+        </p>
+
+        <p class="small text-muted mb-0">
+          Courses are automatically assigned based on
+          your selected interest areas.
+        </p>
+      </div>
+
+      <div class="list-group list-group-flush">
+
+        <a href="{% url 'dashboard' %}"
+           class="list-group-item list-group-item-action {% if not active_course %}active{% endif %}">
+          All Courses
+        </a>
+
+        {% for course in assigned_courses %}
+          <a href="{% url 'dashboard' %}?course={{ course.id }}"
+             class="list-group-item list-group-item-action {% if active_course.id == course.id %}active{% endif %}">
+            <strong>{{ course.code }}</strong>
+            <div class="small">{{ course.name }}</div>
+          </a>
+        {% empty %}
+          <div class="list-group-item text-muted">
+            No courses match your current interest areas.
+          </div>
+        {% endfor %}
+
       </div>
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="card h-100">
+
+  <!-- Notes and Reviews -->
+  <div class="col-lg-8">
+
+    {% if active_course %}
+      <div class="alert alert-primary d-flex justify-content-between align-items-center">
+        <div>
+          <strong>{{ active_course.code }}</strong>
+          <div>{{ active_course.name }}</div>
+        </div>
+
+        <a href="{% url 'dashboard' %}"
+           class="btn btn-sm btn-outline-primary">
+          Clear Filter
+        </a>
+      </div>
+    {% endif %}
+
+    <!-- Pending Reviews -->
+    <div class="card mb-4">
       <div class="card-body">
-        <h2 class="h5">Notes waiting for your review</h2>
-        <p class="text-muted mb-0">Coming soon. Notes uploaded for your courses will appear here, with their deadlines.</p>
+        <h2 class="h5">Pending Reviews</h2>
+
+        {% if active_course %}
+          <p class="text-muted mb-0">
+            Notes awaiting review for {{ active_course.code }}
+            will appear here.
+          </p>
+        {% else %}
+          <p class="text-muted mb-0">
+            Notes awaiting review from all your assigned
+            courses will appear here.
+          </p>
+        {% endif %}
       </div>
     </div>
+
+    <!-- Approved Notes -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h5">Approved Notes</h2>
+
+        {% if active_course %}
+          <p class="text-muted mb-0">
+            Approved notes for {{ active_course.code }}
+            will appear here.
+          </p>
+        {% else %}
+          <p class="text-muted mb-0">
+            Approved notes from all your assigned
+            courses will appear here.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- My Reviews -->
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">My Reviews</h2>
+
+        {% if active_course %}
+          <p class="text-muted mb-0">
+            Your previous reviews for {{ active_course.code }}
+            will appear here.
+          </p>
+        {% else %}
+          <p class="text-muted mb-0">
+            Your previous reviews and their decisions
+            will appear here.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
   </div>
 </div>
+
 {% endblock %}

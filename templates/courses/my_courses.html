@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Courses | IUBAT Notes{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">My Courses</h1>
+
+  <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+    Back to Dashboard
+  </a>
+</div>
+
+<div class="row g-4">
+
+  <!-- Selected courses -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="h5 mb-0">
+          Selected Courses ({{ selected_courses|length }})
+        </h2>
+      </div>
+
+      <div class="list-group list-group-flush">
+        {% for course in selected_courses %}
+
+          <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
+            <div>
+              <strong>{{ course.code }}</strong>
+              <div>{{ course.name }}</div>
+            </div>
+
+            <form method="post" action="{% url 'remove_course' course.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                Remove
+              </button>
+            </form>
+          </div>
+
+        {% empty %}
+
+          <div class="list-group-item text-muted">
+            You have not selected any courses yet.
+          </div>
+
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Available courses -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="h5 mb-0">
+          Available Courses
+          (<span id="available-count">{{ available_courses|length }}</span>)
+        </h2>
+      </div>
+
+      <div class="card-body border-bottom">
+        <input
+          type="search"
+          id="course-search"
+          class="form-control"
+          placeholder="Search by code or name"
+          aria-label="Search courses"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="list-group list-group-flush">
+
+        {% for course in available_courses %}
+
+          <div class="list-group-item course-item"
+               data-search="{{ course.code }} {{ course.name }}">
+
+            <div class="d-flex justify-content-between align-items-center gap-3">
+              <div>
+                <strong>{{ course.code }}</strong>
+                <div>{{ course.name }}</div>
+              </div>
+
+              <form method="post" action="{% url 'add_course' course.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-primary">
+                  Add
+                </button>
+              </form>
+            </div>
+
+          </div>
+
+        {% endfor %}
+
+        <div id="no-courses"
+             class="list-group-item text-muted {% if available_courses %}d-none{% endif %}">
+          No available courses found.
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/course_search.js' %}"></script>
+{% endblock %}
